@@ -33,6 +33,7 @@ return [
         'private_key' => env('ENABLEBANKING_PRIVATE_KEY'),
         'private_key_path' => env('ENABLEBANKING_PRIVATE_KEY_PATH') ?: storage_path('app/private/enablebanking.pem'),
         'base_url' => env('ENABLEBANKING_BASE_URL', 'https://api.enablebanking.com'),
+        'default_country' => strtoupper((string) env('ENABLEBANKING_DEFAULT_COUNTRY', 'FR')),
     ],
 
     'slack' => [

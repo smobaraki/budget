@@ -39,6 +39,7 @@ class BankConnectionFlowTest extends TestCase
 
     public function test_the_page_lists_the_household_connections_only(): void
     {
+        config(['services.enablebanking.default_country' => 'NO']);
         $connection = BankConnection::factory()->for($this->team)->for($this->user)->create();
         BankAccount::factory()->for($connection, 'connection')->create(['last_balance' => 1000_00]);
         BankConnection::factory()->create(['aspsp_name' => 'Banque d’un autre foyer']);
@@ -48,6 +49,7 @@ class BankConnectionFlowTest extends TestCase
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('bank-connections/index')
                 ->where('configured', true)
+                ->where('defaultCountry', 'NO')
                 ->has('connections', 1)
                 ->where('connections.0.aspspName', 'Crédit Agricole')
                 ->where('connections.0.isOwner', true)
@@ -203,6 +205,19 @@ class BankConnectionFlowTest extends TestCase
         $this->put(route('bank-connections.save-accounts', ['current_team' => $this->team, 'bank_connection' => $connection]), ['mappings' => [
             ['bank_account_id' => $bankAccount->id, 'action' => 'existing', 'account_id' => $foreign->id],
         ]])->assertSessionHasErrors('mappings.0.account_id');
+    }
+
+    public function test_a_bank_account_in_another_currency_cannot_be_mapped(): void
+    {
+        $connection = BankConnection::factory()->for($this->team)->for($this->user)->create();
+        $bankAccount = BankAccount::factory()->for($connection, 'connection')->create(['currency' => 'NOK']);
+        $account = Account::factory()->for($this->team)->create();
+
+        $this->put(route('bank-connections.save-accounts', ['current_team' => $this->team, 'bank_connection' => $connection]), ['mappings' => [
+            ['bank_account_id' => $bankAccount->id, 'action' => 'existing', 'account_id' => $account->id],
+        ]])->assertSessionHasErrors('mappings.0.account_id');
+
+        $this->assertNull($bankAccount->refresh()->account_id);
     }
 
     public function test_renewing_keeps_the_mapping_and_the_history(): void

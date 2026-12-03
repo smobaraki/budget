@@ -8,7 +8,7 @@ import {
     ChartTooltipContent,
 } from '@/components/ui/chart';
 import { formatMonth } from '@/lib/dates';
-import { formatMoney } from '@/lib/money';
+import { compactMoney, formatMoney } from '@/lib/money';
 import type { Series, StatsProps } from './stats-data';
 import {
     activeMonths,
@@ -26,12 +26,7 @@ const shortMonth = new Intl.DateTimeFormat(intlLocale(), {
     year: '2-digit',
 });
 
-const compactEuros = new Intl.NumberFormat(intlLocale(), {
-    style: 'currency',
-    currency: 'EUR',
-    notation: 'compact',
-    maximumFractionDigits: 1,
-});
+const compactAmounts = compactMoney(1);
 
 const gapPercent = new Intl.NumberFormat(intlLocale(), {
     style: 'percent',
@@ -155,7 +150,7 @@ export function SpendingTrends(props: StatsProps) {
                                 axisLine={false}
                                 width={64}
                                 tickFormatter={(value: number) =>
-                                    compactEuros.format(value)
+                                    compactAmounts.format(value)
                                 }
                             />
                             <ChartTooltip

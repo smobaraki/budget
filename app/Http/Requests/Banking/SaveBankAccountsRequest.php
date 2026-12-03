@@ -7,6 +7,7 @@ use App\Models\BankConnection;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class SaveBankAccountsRequest extends FormRequest
 {
@@ -28,6 +29,46 @@ class SaveBankAccountsRequest extends FormRequest
             ],
             'mappings.*.name' => ['nullable', 'required_if:mappings.*.action,new', 'string', 'max:255'],
             'mappings.*.type' => ['nullable', 'required_if:mappings.*.action,new', Rule::enum(AccountType::class)],
+        ];
+    }
+
+    /**
+     * Bank balances and transactions have no per-account currency conversion.
+     * Refuse to map any bank account whose currency differs from this budget's.
+     *
+     * @return array<int, callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator) {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                /** @var BankConnection $connection */
+                $connection = $this->route('bank_connection');
+                $currencies = $connection->bankAccounts()->pluck('currency', 'id');
+                $budgetCurrency = (string) config('app.currency', 'EUR');
+
+                foreach ($this->input('mappings', []) as $index => $mapping) {
+                    if (($mapping['action'] ?? 'ignore') === 'ignore') {
+                        continue;
+                    }
+
+                    $currency = $currencies[$mapping['bank_account_id']] ?? null;
+
+                    if ($currency !== null && strtoupper($currency) !== $budgetCurrency) {
+                        $validator->errors()->add(
+                            "mappings.{$index}.account_id",
+                            __('This bank account is in :currency; this budget uses :app_currency.', [
+                                'currency' => strtoupper($currency),
+                                'app_currency' => $budgetCurrency,
+                            ]),
+                        );
+                    }
+                }
+            },
         ];
     }
 

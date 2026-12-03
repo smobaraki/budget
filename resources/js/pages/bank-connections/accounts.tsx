@@ -12,7 +12,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { t } from '@/lib/i18n';
+import { currency, t } from '@/lib/i18n';
 import { index, saveAccounts } from '@/routes/bank-connections';
 
 type BankAccountRow = {
@@ -61,21 +61,30 @@ export default function MapBankAccounts({
         (bankAccount) => bankAccount.accountId === null,
     );
     const form = useForm<{ mappings: Mapping[] }>({
-        mappings: bankAccounts.map((bankAccount) => ({
-            bank_account_id: bankAccount.id,
-            action: bankAccount.accountId
-                ? 'existing'
-                : bankAccount.isCard || !firstMapping
-                  ? 'ignore'
-                  : 'new',
-            account_id: bankAccount.accountId,
-            name: bankAccount.name,
-            type: /livret|épargne|epargne|savings|ahorro/i.test(
-                bankAccount.name,
-            )
-                ? 'savings'
-                : 'checking',
-        })),
+        mappings: bankAccounts.map((bankAccount) => {
+            const unsupportedCurrency =
+                bankAccount.currency !== null &&
+                bankAccount.currency.toUpperCase() !== currency().toUpperCase();
+            const action: Mapping['action'] = unsupportedCurrency
+                ? 'ignore'
+                : bankAccount.accountId
+                  ? 'existing'
+                  : bankAccount.isCard || !firstMapping
+                    ? 'ignore'
+                    : 'new';
+
+            return {
+                bank_account_id: bankAccount.id,
+                action,
+                account_id: unsupportedCurrency ? null : bankAccount.accountId,
+                name: bankAccount.name,
+                type: /livret|épargne|epargne|savings|ahorro|spare|bsu/i.test(
+                    bankAccount.name,
+                )
+                    ? 'savings'
+                    : 'checking',
+            };
+        }),
     });
 
     if (!currentTeam) {
@@ -142,16 +151,36 @@ export default function MapBankAccounts({
                                                 </span>
                                             )}
                                     </p>
-                                    {bankAccount.bankBalance !== null && (
-                                        <span className="text-sm">
-                                            <span className="text-muted-foreground">
-                                                {t('Bank balance')}{' '}
+                                    {bankAccount.currency &&
+                                        bankAccount.currency.toUpperCase() !==
+                                            currency().toUpperCase() && (
+                                            <p className="text-xs text-amber-700 dark:text-amber-400">
+                                                {t(
+                                                    'This bank account is in :currency; this budget uses :app_currency.',
+                                                    {
+                                                        currency:
+                                                            bankAccount.currency.toUpperCase(),
+                                                        app_currency:
+                                                            currency().toUpperCase(),
+                                                    },
+                                                )}
+                                            </p>
+                                        )}
+                                    {bankAccount.bankBalance !== null &&
+                                        (!bankAccount.currency ||
+                                            bankAccount.currency.toUpperCase() ===
+                                                currency().toUpperCase()) && (
+                                            <span className="text-sm">
+                                                <span className="text-muted-foreground">
+                                                    {t('Bank balance')}{' '}
+                                                </span>
+                                                <Money
+                                                    cents={
+                                                        bankAccount.bankBalance
+                                                    }
+                                                />
                                             </span>
-                                            <Money
-                                                cents={bankAccount.bankBalance}
-                                            />
-                                        </span>
-                                    )}
+                                        )}
                                 </div>
 
                                 <Select

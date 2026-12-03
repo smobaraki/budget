@@ -14,26 +14,39 @@ type Replacements = Record<string, string | number>;
 
 declare global {
     interface Window {
-        __i18n?: { locale: string; messages: Record<string, string> };
+        __i18n?: {
+            locale: string;
+            messages: Record<string, string>;
+            currency?: string;
+        };
     }
 }
 
 const state = (typeof window !== 'undefined' && window.__i18n) || {
     locale: 'en',
     messages: {},
+    currency: 'EUR',
 };
 
 const intlLocales: Record<string, string> = {
     en: 'en-GB',
     fr: 'fr-FR',
     es: 'es-ES',
+    nb: 'nb-NO',
 };
 
 /**
- * The member's language: `en`, `fr` or `es`.
+ * The member's language: `en`, `fr`, `es` or `nb`.
  */
 export function locale(): string {
     return state.locale;
+}
+
+/**
+ * The currency used by the app.
+ */
+export function currency(): string {
+    return state.currency ?? 'EUR';
 }
 
 /**

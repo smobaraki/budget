@@ -87,6 +87,8 @@ return [
     // app.locale to the member's language.
     'data_locale' => env('APP_LOCALE', 'en'),
 
+    'currency' => strtoupper((string) env('APP_CURRENCY', 'EUR')),
+
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 
     /*

@@ -60,14 +60,26 @@ import { intlLocale, t, tc } from '@/lib/i18n';
 type Props = {
     configured: boolean;
     connections: BankConnection[];
+    defaultCountry: string;
     aspsps?: Aspsp[];
 };
 
 const regionNames = new Intl.DisplayNames(intlLocale(), { type: 'region' });
 
-const countries = ['FR', 'BE', 'LU', 'ES', 'PT', 'DE', 'IT', 'NL'].map(
-    (code) => ({ code, name: regionNames.of(code) ?? code }),
-);
+const countries = [
+    'FR',
+    'BE',
+    'LU',
+    'ES',
+    'PT',
+    'DE',
+    'IT',
+    'NL',
+    'NO',
+    'SE',
+    'DK',
+    'FI',
+].map((code) => ({ code, name: regionNames.of(code) ?? code }));
 
 const dateFormat = new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'long' });
 const dateTimeFormat = new Intl.DateTimeFormat(intlLocale(), {
@@ -75,10 +87,16 @@ const dateTimeFormat = new Intl.DateTimeFormat(intlLocale(), {
     timeStyle: 'short',
 });
 
-function ConnectBankDialog({ aspsps }: { aspsps?: Aspsp[] }) {
+function ConnectBankDialog({
+    aspsps,
+    defaultCountry,
+}: {
+    aspsps?: Aspsp[];
+    defaultCountry: string;
+}) {
     const { currentTeam } = usePage().props;
     const [open, setOpen] = useState(false);
-    const [country, setCountry] = useState('FR');
+    const [country, setCountry] = useState(defaultCountry);
     const [loading, setLoading] = useState(false);
     const [connecting, setConnecting] = useState<string | null>(null);
 
@@ -475,6 +493,7 @@ function ConnectionCard({ connection }: { connection: BankConnection }) {
 export default function BankConnections({
     configured,
     connections,
+    defaultCountry,
     aspsps,
 }: Props) {
     const { currentTeam } = usePage().props;
@@ -499,7 +518,12 @@ export default function BankConnections({
                                 </Link>
                             </Button>
                         )}
-                        {configured && <ConnectBankDialog aspsps={aspsps} />}
+                        {configured && (
+                            <ConnectBankDialog
+                                aspsps={aspsps}
+                                defaultCountry={defaultCountry}
+                            />
+                        )}
                     </div>
                 </div>
 

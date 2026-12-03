@@ -46,6 +46,10 @@ class LocaleTest extends TestCase
             ->get(route('login'))
             ->assertInertia(fn ($page) => $page->where('locale', 'es'));
 
+        $this->withHeader('Accept-Language', 'nb-NO,nb;q=0.9,en;q=0.5')
+            ->get(route('login'))
+            ->assertInertia(fn ($page) => $page->where('locale', 'nb'));
+
         $this->withHeader('Accept-Language', 'de-DE,de;q=0.9')
             ->get(route('login'))
             ->assertInertia(fn ($page) => $page->where('locale', 'en'));
@@ -97,5 +101,8 @@ class LocaleTest extends TestCase
         $this->assertSame("-1\u{202f}234,56\u{a0}€", Money::format(-123_456, 'fr'));
         $this->assertSame("1234,56\u{a0}€", Money::format(123_456, 'es'));
         $this->assertSame("12.345,67\u{a0}€", Money::format(1_234_567, 'es'));
+        $this->assertSame("\u{2212}1\u{a0}234,56\u{a0}kr", Money::format(-123_456, 'nb', 'NOK'));
+        $this->assertSame("NOK\u{a0}1,234.56", Money::format(123_456, 'en', 'NOK'));
+        $this->assertSame("1\u{a0}234,56\u{a0}€", Money::format(123_456, 'nb', 'EUR'));
     }
 }

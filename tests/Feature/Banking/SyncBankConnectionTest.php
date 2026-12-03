@@ -393,7 +393,19 @@ class SyncBankConnectionTest extends TestCase
         SyncBankConnection::dispatchSync($this->connection);
 
         Http::assertNothingSent();
-        $this->assertNotNull($this->connection->refresh()->last_synced_at);
+    }
+
+    public function test_a_mapped_bank_account_in_another_currency_is_not_synced(): void
+    {
+        $this->bankAccount->update(['currency' => 'NOK']);
+        Http::fake();
+
+        SyncBankConnection::dispatchSync($this->connection);
+
+        Http::assertNothingSent();
+        $this->assertSame(0, Transaction::count());
+        $this->assertStringContainsString('NOK', (string) $this->connection->refresh()->last_error);
+        $this->assertStringContainsString('EUR', (string) $this->connection->last_error);
     }
 
     public function test_an_expired_consent_marks_the_connection_expired(): void

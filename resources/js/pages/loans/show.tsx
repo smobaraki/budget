@@ -36,10 +36,10 @@ import {
     ChartTooltipContent,
 } from '@/components/ui/chart';
 import { currentMonth, formatMonth } from '@/lib/dates';
-import { formatMoney } from '@/lib/money';
+import { compactMoney, formatMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
 import { destroy, index, show, syncAccount } from '@/routes/loans';
-import { intlLocale, t, tc } from '@/lib/i18n';
+import { t, tc } from '@/lib/i18n';
 
 type Props = {
     loan: LoanSummary;
@@ -49,12 +49,7 @@ type Props = {
     categoryGroups: LoanCategoryGroup[];
 };
 
-const compactEuros = new Intl.NumberFormat(intlLocale(), {
-    style: 'currency',
-    currency: 'EUR',
-    notation: 'compact',
-    maximumFractionDigits: 0,
-});
+const compactAmounts = compactMoney(0);
 
 function Stat({
     label,
@@ -384,7 +379,7 @@ export default function LoanShow({
                                     axisLine={false}
                                     width={64}
                                     tickFormatter={(value: number) =>
-                                        compactEuros.format(value)
+                                        compactAmounts.format(value)
                                     }
                                 />
                                 <ChartTooltip
@@ -458,7 +453,7 @@ export default function LoanShow({
                                     axisLine={false}
                                     width={64}
                                     tickFormatter={(value: number) =>
-                                        compactEuros.format(value)
+                                        compactAmounts.format(value)
                                     }
                                 />
                                 <ChartTooltip

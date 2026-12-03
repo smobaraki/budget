@@ -21,6 +21,15 @@ class BankLabelTest extends TestCase
             'transfer without SEPA' => ['VIR CAMILLE', 'CAMILLE', null],
             'plain label' => ['COTISATION CARTE', 'COTISATION CARTE', null],
             'nothing left keeps the raw label' => ['VIR ', 'VIR', null],
+            'Norwegian card payment' => ['*5678 03.11 NOK 189.00 KIWI 505 BISLETT Kurs: 1.0000', 'Kiwi', '5678'],
+            'Norwegian card payment abroad' => ['*5678 01.11 USD 12.99 NETFLIX.COM Kurs: 10.9210', 'NETFLIX.COM', '5678'],
+            'Norwegian purchase with date' => ['Varekjøp REMA 1000 MAJORSTUEN OSLO Dato 03.11 Kl 14.33', 'Rema 1000', null],
+            'Vipps' => ['Vipps*Ruter AS', 'Ruter', null],
+            'Nettgiro' => ['Nettgiro til: Kari Testesen Betalt: 03.11.26', 'Kari Testesen', null],
+            'AvtaleGiro' => ['AvtaleGiro til Eksempel Strøm AS', 'Eksempel Strøm AS', null],
+            'eFaktura' => ['eFaktura Eksempel Forsikring', 'Eksempel Forsikring', null],
+            'chain with a store name' => ['COOP EXTRA SAGENE', 'Coop Extra', null],
+            'chain name inside a word is kept' => ['POWERBANK SHOP', 'POWERBANK SHOP', null],
         ];
     }
 

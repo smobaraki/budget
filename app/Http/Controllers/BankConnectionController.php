@@ -42,6 +42,7 @@ class BankConnectionController extends Controller
 
         return Inertia::render('bank-connections/index', [
             'configured' => $client->isConfigured(),
+            'defaultCountry' => config('services.enablebanking.default_country'),
             'connections' => $connections->map(fn (BankConnection $connection) => [
                 'id' => $connection->id,
                 'aspspName' => $connection->aspsp_name,

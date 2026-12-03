@@ -70,6 +70,19 @@ class BankSynchronizer
                 ->whereNotNull('account_uid')
                 ->get();
 
+            $budgetCurrency = (string) config('app.currency', 'EUR');
+            $foreignAccount = $bankAccounts->first(
+                fn (BankAccount $bankAccount) => $bankAccount->currency !== null
+                    && strtoupper($bankAccount->currency) !== $budgetCurrency,
+            );
+
+            if ($foreignAccount !== null) {
+                throw new EnableBankingException(__('This bank account is in :currency; this budget uses :app_currency.', [
+                    'currency' => strtoupper((string) $foreignAccount->currency),
+                    'app_currency' => $budgetCurrency,
+                ]));
+            }
+
             foreach ($bankAccounts as $bankAccount) {
                 $this->syncAccount($bankAccount, $psuHeaders);
             }
@@ -384,7 +397,7 @@ class BankSynchronizer
     /**
      * The payee of a rename rule whose text is in the raw label, else the cleaned label.
      */
-    private function payeeFor(int $teamId, BankTransaction $bankTransaction): Payee
+    public function payeeFor(int $teamId, BankTransaction $bankTransaction): Payee
     {
         return $this->findPayee($teamId, $bankTransaction->rawLabel, $bankTransaction->label)
             ?? Payee::withoutGlobalScope(CurrentTeamScope::class)->create([

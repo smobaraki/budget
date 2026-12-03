@@ -17,6 +17,7 @@ class Locales
         'en' => 'English',
         'fr' => 'Français',
         'es' => 'Español',
+        'nb' => 'Norsk bokmål',
     ];
 
     public static function isSupported(?string $locale): bool

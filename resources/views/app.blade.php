@@ -45,7 +45,7 @@
 
         {{-- The interface strings of the member's language, read synchronously by resources/js/lib/i18n.ts. --}}
         <script>
-            window.__i18n = @json(['locale' => app()->getLocale(), 'messages' => \App\Support\Locales::messages(app()->getLocale())]);
+            window.__i18n = @json(['locale' => app()->getLocale(), 'messages' => \App\Support\Locales::messages(app()->getLocale()), 'currency' => config('app.currency')]);
         </script>
 
         @fonts
