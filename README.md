@@ -14,7 +14,7 @@ Budget follows the envelope method popularised by YNAB: money you have is assign
 - **Loans**: track mortgages and other loans, their amortization and the capital repaid each month.
 - **Stats**: spending by category and over time.
 - **Installable app (PWA)** that works well on a phone.
-- **English, French and Spanish**, chosen per member. Amounts are in euros.
+- **English, French, Spanish and Norwegian Bokmål**, chosen per member. The currency is configurable (`APP_CURRENCY`, default `EUR`).
 
 ## Screenshots
 
@@ -105,6 +105,8 @@ Bank sync needs your own (free, for personal use) EnableBanking application. Onc
 ## Contributing
 
 Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, the code rules and how to add a language.
+
+For a local Docker setup in Norway (NOK, Bokmål, Europe/Oslo, DNB/Nordea via Enable Banking, and Amex CSV import), see [docs/norge.md](docs/norge.md).
 
 ## License
 

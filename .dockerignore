@@ -16,6 +16,8 @@ storage/logs/*
 resources/js/actions
 resources/js/routes
 resources/js/wayfinder
+docker/.env
+*.pem
 tests
 .phpunit.cache
 .claude

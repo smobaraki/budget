@@ -1,0 +1,71 @@
+# Budget and MariaDB for a single machine, included by the root compose.yaml.
+# Variables come from docker/.env (gitignored, created by docker/setup.sh from
+# docker/.env.example): it is both the app's environment and the source of the
+# ${…} values below. Ports are published on 127.0.0.1 only.
+services:
+    app:
+        build:
+            context: ..
+            target: app
+        image: budget-app:local
+        restart: unless-stopped
+        env_file: .env
+        environment:
+            TZ: ${APP_TIMEZONE:-Europe/Oslo}
+            DB_CONNECTION: mariadb
+            DB_HOST: db
+            DB_PORT: '3306'
+            ENABLEBANKING_PRIVATE_KEY_PATH: /run/secrets/enablebanking.pem
+            # The image's healthcheck calls this path: Laravel's /up route.
+            HEALTHCHECK_PATH: /up
+        ports:
+            - '127.0.0.1:${BUDGET_PORT:-8080}:8080'
+        volumes:
+            - storage:/var/www/html/storage/app
+        secrets:
+            - enablebanking.pem
+        depends_on:
+            db:
+                condition: service_healthy
+
+    db:
+        image: mariadb:11
+        restart: unless-stopped
+        environment:
+            MARIADB_DATABASE: ${DB_DATABASE:-budget}
+            MARIADB_USER: ${DB_USERNAME:-budget}
+            MARIADB_PASSWORD: '${DB_PASSWORD:?DB_PASSWORD is missing in docker/.env - run docker/setup.sh}'
+            MARIADB_RANDOM_ROOT_PASSWORD: '1'
+            TZ: ${APP_TIMEZONE:-Europe/Oslo}
+        volumes:
+            - db-data:/var/lib/mysql
+        healthcheck:
+            test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+            interval: 10s
+            retries: 10
+
+    # Optional HTTPS in front of the app, for a bank redirect URL in https:
+    # `docker compose --profile https up -d`. Caddy's local certificate
+    # authority signs the certificate (trust it once, see docs/self-hosting.md).
+    https:
+        image: caddy:2-alpine
+        profiles: [https]
+        restart: unless-stopped
+        command: caddy reverse-proxy --from https://localhost:${BUDGET_HTTPS_PORT:-8444} --to app:8080 --internal-certs
+        ports:
+            - '127.0.0.1:${BUDGET_HTTPS_PORT:-8444}:${BUDGET_HTTPS_PORT:-8444}'
+        volumes:
+            - caddy-data:/data
+        depends_on:
+            - app
+
+# The EnableBanking private key stays on the host and is mounted read-only
+# at /run/secrets/enablebanking.pem.
+secrets:
+    enablebanking.pem:
+        file: ${ENABLEBANKING_KEY_FILE:?ENABLEBANKING_KEY_FILE is missing in docker/.env (path of the EnableBanking .pem file)}
+
+volumes:
+    db-data:
+    storage:
+    caddy-data:

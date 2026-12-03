@@ -1,0 +1,11 @@
+# Local Docker setup (one machine, ports on 127.0.0.1 only). From the
+# repository root:
+#
+#   docker/setup.sh                 # once: docker/.env with fresh secrets
+#   docker compose up -d --build    # build, migrate and start
+#
+# Settings live in docker/.env (gitignored). See docs/self-hosting.md.
+name: budget
+
+include:
+    - docker/compose.yaml
